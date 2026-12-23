@@ -1,4 +1,12 @@
-"""RSS Generator V1.1 desktop manager. No web server or stored credentials."""
+"""RSS Generator V1.1.1 desktop manager. No web server or stored credentials."""
+import sys
+
+# Use Windows native CA trust (including IT-managed CAs) before importing HTTP libraries.
+# This does not turn off certificate or hostname verification.
+if sys.platform == "win32":
+    import truststore
+    truststore.inject_into_ssl()
+
 import copy
 import json
 import os
@@ -9,6 +17,7 @@ from tkinter import ttk, messagebox, filedialog
 from pathlib import Path
 import webbrowser
 
+from requests.exceptions import SSLError
 from generate import extract_html
 from manager_core import (DEFAULT_EXCLUDE, PAGES, detect, download_page, remote_sources,
                           remote_status, sync_sources, validate_source, validate_all)
@@ -24,7 +33,7 @@ ACCENT = "#1169af"
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("RSS Generator V1.1｜網站管理")
+        root.title("RSS Generator V1.1.1｜網站管理")
         root.geometry("1280x820")
         root.minsize(960, 700)
         root.configure(bg=BG)
@@ -80,7 +89,7 @@ class App:
         top = ttk.Frame(self.root, padding=(22,16,22,8))
         top.pack(fill="x")
         ttk.Label(top, text="RSS Generator", style="Title.TLabel").pack(side="left")
-        ttk.Label(top, text="V1.1  ·  本機網站管理", style="Sub.TLabel").pack(side="left", padx=12)
+        ttk.Label(top, text="V1.1.1  ·  本機網站管理", style="Sub.TLabel").pack(side="left", padx=12)
         ttk.Label(top, textvariable=self.dirty, style="Sub.TLabel").pack(side="right")
         bar = ttk.Frame(self.root, padding=(22,0,22,12))
         bar.pack(fill="x")
@@ -287,7 +296,10 @@ class App:
             self.sources.state(["!disabled"])
             if error:
                 self.notice.set("操作失敗："+str(error)[:400])
-                messagebox.showerror("操作失敗",str(error))
+                if isinstance(error, SSLError):
+                    messagebox.showerror("HTTPS 憑證驗證失敗", "請確認 Windows 瀏覽器能安全開啟此網站；如為公司網路，請洽資訊部確認 Windows 信任的企業憑證。\n\n程式不會停用 SSL 驗證。\n\n" + str(error))
+                else:
+                    messagebox.showerror("操作失敗",str(error))
             else:
                 try:done(result)
                 except Exception as e:messagebox.showerror("操作失敗",str(e))

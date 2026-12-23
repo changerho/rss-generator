@@ -1,0 +1,14 @@
+[
+  {
+    "id": "bunnyann",
+    "name": "小兔小安旅遊札記",
+    "url": "https://bunnyann.tw/",
+    "selector": {
+      "xpath": "//h2//a[@href]"
+    },
+    "exclude_url": "/(?:category|tag|author|page|wp-admin|wp-content)(?:/|$)|[?]s=|/feed/?$",
+    "limit": 50,
+    "minimum_items": 2,
+    "render_js": false
+  }
+]

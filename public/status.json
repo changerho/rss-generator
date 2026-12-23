@@ -1,16 +1,16 @@
 {
-  "updated": "2026-12-23T14:52:07+00:00",
+  "updated": "2026-12-23T20:39:02+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-23T14:52:06+00:00",
+      "last_attempt": "2026-12-23T20:39:01+00:00",
       "state": "ok",
-      "last_success": "2026-12-23T14:52:07+00:00",
+      "last_success": "2026-12-23T20:39:02+00:00",
       "count": 15,
-      "added": 4,
+      "added": 0,
       "newest": "地點藏在公寓巷弄，卻是餛飩麵35又大碗傳統麵店，連豬肝湯都是主打",
       "failures": 0,
       "error": ""

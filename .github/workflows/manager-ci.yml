@@ -1,0 +1,36 @@
+name: Manager tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'manager.py'
+      - 'manager_core.py'
+      - 'test_manager.py'
+      - 'generate.py'
+      - '.github/workflows/manager-ci.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Core and regression tests
+        run: python -m unittest -v
+      - name: Compile manager
+        run: python -m py_compile manager.py manager_core.py
+      - name: Windows desktop startup smoke
+        if: runner.os == 'Windows'
+        run: python -c "import tkinter as tk; from manager import App; root=tk.Tk(); root.withdraw(); app=App(root); root.update(); root.destroy(); print('Desktop startup OK')"

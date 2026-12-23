@@ -13,6 +13,11 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
+# Direct Windows CLI execution uses the native CA store; importers manage their own TLS.
+if __name__ == "__main__" and sys.platform == "win32":
+    import truststore
+    truststore.inject_into_ssl()
+
 import requests
 from lxml import html as LH
 

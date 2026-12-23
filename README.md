@@ -1,27 +1,43 @@
-# Python RSS Generator V1.0
-把公開文章列表轉換成 RSS 2.0，提供 Inoreader 等 RSS 閱讀器訂閱。不需要本機伺服器。
+# Python RSS Generator V1.1
 
-## 訂閱
-部署成功後，開啟 https://changerho.github.io/rss-generator/feeds/bunnyann.xml ，將網址加入 Inoreader → Add feed → Website。首次部署前該網址可能無效。
+公開網頁轉換 RSS 2.0，供 Inoreader 免費版訂閱。既有小兔小安 RSS 網址不變。
 
-## 更新及設定
-- GitHub Actions 每小時第 17 分鐘執行；亦可 Actions → Update RSS → Run workflow。
-- 初始來源：小兔小安旅遊札記；公開首頁標題、原始文章連結及可辨識的發布日期。
-- 聚財網請沿用其官方 RSS。
-- 每個來源最多保留 50 篇，依原始文章 URL 去重；缺日期時以首次發現日期代替，並沿用舊日期。
-- 修改 sources.json 可新增來源：id（網址檔名）、name、url、selector（xpath 或 css 擇一）、limit、minimum_items、可選 include_url / exclude_url 正規表示式、render_js。
-- render_js 僅在網站允許存取且確有需要時使用。來源頁必須公開且遵守 robots.txt；若無法存取，不嘗試繞過登入、收費牆或網站防爬限制。
-- 來源更新失敗且已有 RSS 時會保留前次成功結果，詳見 Actions 日誌；首次抓取失敗則不發布。
-- 資料僅保留必要的公開標題與連結，不轉載全文。公開儲存庫不可放入機密或內部資料。
+## 快速開始（Windows）
+1. 安裝 Python 3（含 Tkinter）及 Git for Windows。如果已安裝則跳過。
+2. 在 PowerShell 進入想存放專案的資料夾，執行：
+   ```powershell
+   git clone https://github.com/changerho/rss-generator.git
+   cd rss-generator
+   .\start_manager.bat
+   ```
+   若之前已 clone，執行 git pull --ff-only 再執行 start_manager.bat。
+3. 第一次同步 GitHub 前，確認 Git 已設定姓名/email，並在 Git Credential Manager 視窗登入有寫入權限的帳號。
+4. 管理程式啟動後，先點「重新載入 GitHub」取得最新資料，再點「新增」。
+5. 輸入名稱、唯一 ID（如 newtaipei）及公開網站網址，點「自動辨識」。在候選清單選擇規則，再切換「文章預覽」，核對標題、日期、連結；進階可手動填寫 CSS 或 XPath。
+6. 點「儲存網站設定」保存在本機草稿，再點「同步 GitHub」明確確認發布。
+7. 查看 [Actions](https://github.com/changerho/rss-generator/actions) 確認部署，使用 [訂閱清單](https://changerho.github.io/rss-generator/) 或選來源「複製 RSS 訂閱網址」。
+8. 可點「更新雲端狀態」查看篇數、上次成功時間、新增數量、連續異常。
 
-## 本機測試
+## 重要行為
+- 視覺化管理工具是本機 Tkinter 桌面應用，而非公開寫入網站；不要求提供 GitHub Token，也不儲存憑證。Git 指令可能叫出 Git Credential Manager。
+- 自動辨識為 HTML 結構候選及文章預覽，不是即時渲染原網站的點選覆蓋層。仍應手動確認選取規則。
+- 設定草稿保存在 Windows LOCALAPPDATA/RSSGenerator/manager-draft.json。匯出 JSON 不會發布。
+- 同步在暫存 clone 進行，當遠端 sources.json 與編輯起點不同會拒絕覆寫；可匯出草稿、重新載入再合併。若 push 因排程競爭失敗，重試即可；不強制 push。
+- 停用或刪除來源停止後續擷取；已發布 XML 保留，以避免現有訂閱突然失效。已刪除來源不顯示於來源清單。
+- 只收集公開標題、原始連結與可辨識日期，缺日期用首次發現時間。遵守 robots.txt，不繞過登入/付費牆/防爬限制。
+- JavaScript 來源需在 .venv 安裝 Playwright：
+  ```powershell
+  .\.venv\Scripts\python.exe -m pip install playwright
+  .\.venv\Scripts\python.exe -m playwright install chromium
+  ```
+- GitHub Actions 每小時第 17 分鐘執行（不保證整點），Inoreader 另有讀取頻率。擷取失敗仍保留上次成功 RSS，status.json 顯示異常，Actions 詳細日誌可查。公開儲存庫與 RSS 不可放公司內部或機密內容。
+
+## 測試
 `python -m pip install -r requirements.txt`
 `python -m unittest -v`
+`python -m py_compile manager.py manager_core.py`
 `python generate.py --preview`
-`python generate.py`
-如果來源啟用 render_js：`pip install playwright` 並執行 `playwright install chromium`。
 
-## 部署
-設定 Settings → Pages → Source = GitHub Actions。工作流程需 contents:write、pages:write、id-token:write 權限。
-GitHub 排程可能延遲，長期無活動時可能停用；Inoreader 的讀取頻率依其自身設定，無法保證整點即時更新。
-目前不包含獨立圖形管理介面、RSS 原生自動偵測或登入頁面擷取。
+## 現有訂閱
+- 小兔小安：https://changerho.github.io/rss-generator/feeds/bunnyann.xml
+- 聚財網繼續使用其官方 RSS。

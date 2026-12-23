@@ -1,0 +1,64 @@
+name: Update RSS
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'generate.py'
+      - 'test_generate.py'
+      - 'requirements.txt'
+      - 'sources.json'
+      - '.github/workflows/update-rss.yml'
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: rss-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          if python -c 'import json,sys; sys.exit(0 if any(x.get("render_js") for x in json.load(open("sources.json"))) else 1)'; then
+            python -m pip install playwright
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Unit tests
+        run: python -m unittest -v
+      - name: Fetch and generate RSS
+        run: python generate.py
+      - name: Persist feeds for future runs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh RSS feeds"
+            git push origin HEAD:main
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy RSS
+        id: deployment
+        uses: actions/deploy-pages@v4

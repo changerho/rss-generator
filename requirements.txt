@@ -1,3 +1,4 @@
 requests>=2.32,<3
 lxml>=5,<7
 cssselect>=1.2,<2
+truststore>=0.10,<1; sys_platform == "win32"

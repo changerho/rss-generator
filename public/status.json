@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-23T08:48:15+00:00",
+  "updated": "2026-12-23T09:01:55+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-23T08:48:14+00:00",
+      "last_attempt": "2026-12-23T09:01:54+00:00",
       "state": "ok",
-      "last_success": "2026-12-23T08:48:15+00:00",
-      "count": 10,
-      "added": 0,
-      "newest": "一半的人沒吃過，就是阿姨烤小香腸，一條8元買超多，連大蒜都是免錢",
+      "last_success": "2026-12-23T09:01:55+00:00",
+      "count": 11,
+      "added": 1,
+      "newest": "地點藏在山邊，卻是日式街景超美麗，一張票拍到底，連城堡都有",
       "failures": 0,
       "error": ""
     }

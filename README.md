@@ -1,4 +1,4 @@
-# Python RSS Generator V1.1
+# Python RSS Generator V1.1.1
 
 公開網頁轉換 RSS 2.0，供 Inoreader 免費版訂閱。既有小兔小安 RSS 網址不變。
 
@@ -31,6 +31,9 @@
   .\.venv\Scripts\python.exe -m playwright install chromium
   ```
 - GitHub Actions 每小時第 17 分鐘執行（不保證整點），Inoreader 另有讀取頻率。擷取失敗仍保留上次成功 RSS，status.json 顯示異常，Actions 詳細日誌可查。公開儲存庫與 RSS 不可放公司內部或機密內容。
+
+## HTTPS 憑證驗證（Windows）
+V1.1.1 透過 truststore 使用 Windows 系統憑證信任庫，仍驗證 HTTPS 憑證與主機名稱。舊版使用者執行 git pull --ff-only 後重新執行 start_manager.bat，會安裝缺少的 truststore 套件。若公司代理伺服器憑證尚未受 Windows 信任，請洽資訊部；不要關閉憑證驗證或任意安裝憑證。若原始網站本身憑證錯誤，也會拒絕連線。
 
 ## 測試
 `python -m pip install -r requirements.txt`

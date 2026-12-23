@@ -99,6 +99,8 @@ def extract_html(body, final_url, config):
     seen = set()
     host = urlsplit(config["url"]).hostname
     for node in nodes:
+        if not hasattr(node, "tag") or not isinstance(node.tag, str):
+            continue
         if node.tag != "a":
             links = node.xpath(".//a[@href]")
             if not links:
@@ -106,7 +108,7 @@ def extract_html(body, final_url, config):
             node = links[0]
         link = absolute(final_url, node.get("href", ""))
         title = clean(node.text_content())
-        if not link or urlsplit(link).hostname != host or not title or len(title) < 8:
+        if not link or urlsplit(link).hostname != host or not title or len(title) < int(config.get("min_title_length", 8)):
             continue
         if link in seen or (config.get("exclude_url") and re.search(config["exclude_url"], link, re.I)):
             continue
@@ -185,27 +187,49 @@ def write_feed(path, config, items):
     tmp.replace(path)
 
 
+def fetch_page(config):
+    body, final_url = read_url(config["url"])
+    if config.get("render_js"):
+        # Respect initial HTTP and robots check; no authentication or bypass.
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(user_agent=UA)
+                page.goto(final_url, wait_until="domcontentloaded", timeout=40000)
+                page.wait_for_timeout(1500)
+                body = page.content().encode("utf-8")
+                final_url = page.url
+            finally:
+                browser.close()
+    return body, final_url
+
+
 def run(configs, preview=False):
     published = []
     failures = []
+    status_path = ROOT / "status.json"
+    try:
+        old_status = {x["id"]: x for x in json.loads(status_path.read_text(encoding="utf-8"))["sources"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        old_status = {}
+    records = []
     for config in configs:
         slug = config["id"]
         if not re.fullmatch(r"[a-z0-9_-]+", slug):
             raise ValueError("Invalid feed ID")
         path = ROOT / "feeds" / (slug + ".xml")
+        record = dict(old_status.get(slug, {}))
+        record.update(id=slug, name=config["name"], url=config["url"], available=path.exists())
+        if not config.get("enabled", True):
+            record.update(state="disabled", added=0)
+            records.append(record)
+            if path.exists():
+                published.append(config)
+            continue
+        record["last_attempt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
-            body, final_url = read_url(config["url"])
-            if config.get("render_js"):
-                # Respect the initial HTTP/robots check; no authentication or bypass.
-                from playwright.sync_api import sync_playwright
-                with sync_playwright() as p:
-                    browser = p.chromium.launch()
-                    page = browser.new_page(user_agent=UA)
-                    page.goto(final_url, wait_until="domcontentloaded", timeout=40000)
-                    page.wait_for_timeout(1500)
-                    body = page.content().encode("utf-8")
-                    final_url = page.url
-                    browser.close()
+            body, final_url = fetch_page(config)
             fresh = extract_html(body, final_url, config)
             if len(fresh) < int(config.get("minimum_items", 2)):
                 raise RuntimeError(f"Too few matching items: {len(fresh)}")
@@ -215,21 +239,34 @@ def run(configs, preview=False):
                     print(item["title"], item["link"])
                 continue
             now = format_datetime(datetime.now(timezone.utc), usegmt=True)
-            items = merge_items(fresh, load_existing(path), int(config.get("limit", 50)), now)
+            older = load_existing(path)
+            items = merge_items(fresh, older, int(config.get("limit", 50)), now)
             write_feed(path, config, items)
+            record.update(state="ok", last_success=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                          count=len(items), added=len({x["link"] for x in fresh} - {x["link"] for x in older}),
+                          newest=items[0]["title"] if items else "", failures=0, error="", available=True)
         except Exception as e:
             print(f"{slug}: ERROR {e}", file=sys.stderr)
             failures.append(slug)
+            record.update(state="error", added=0, failures=int(record.get("failures", 0))+1,
+                          error=type(e).__name__, available=path.exists())
+        records.append(record)
         if path.exists():
             published.append(config)
     if preview:
         return not failures
-    if not published:
-        print("No valid existing or new feeds; deployment cancelled", file=sys.stderr)
-        return False
     ROOT.mkdir(exist_ok=True)
-    links = "".join(f'<li><a href="feeds/{html.escape(c["id"])}.xml">{html.escape(c["name"])}</a></li>' for c in published)
-    (ROOT / "index.html").write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>RSS 訂閱</title><h1>RSS 訂閱</h1><p>複製連結至 RSS 閱讀器。</p><ul>'+links+'</ul></html>', encoding="utf-8")
+    # Publish status even if a new source has failed; keep any existing feed intact.
+    status_path.write_text(json.dumps({"updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                     "sources": records}, ensure_ascii=False, indent=2), encoding="utf-8")
+    links = []
+    for r in records:
+        name, slug = html.escape(r["name"]), html.escape(r["id"])
+        link = f'<a href="feeds/{slug}.xml">{name}</a>' if r.get("available") else name
+        state = {"ok":"正常", "disabled":"停用", "error":"擷取異常"}.get(r["state"], r["state"])
+        stamp = html.escape(r.get("last_success", "尚無"))
+        links.append(f'<tr><td>{link}</td><td>{state}</td><td>{r.get("count", 0)}</td><td>{r.get("added", 0)}</td><td>{stamp}</td></tr>')
+    (ROOT / "index.html").write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RSS 訂閱</title><style>body{font:16px system-ui,sans-serif;color:#17324d;background:#f4f7fa;margin:0}main{max-width:960px;margin:40px auto;padding:24px}table{background:white;width:100%;border-collapse:collapse}th,td{padding:12px;text-align:left;border-bottom:1px solid #dce4ec}a{color:#1268bb}h1{margin:0 0 15px}small{color:#567}</style><main><h1>RSS 訂閱</h1><p>將下列來源連結加入 Inoreader。時間為 UTC。</p><table><thead><tr><th>來源</th><th>狀態</th><th>篇數</th><th>新增</th><th>最後成功</th></tr></thead><tbody>'+''.join(links)+'</tbody></table><p><small><a href="status.json">JSON 狀態</a> · <a href="https://github.com/changerho/rss-generator/actions">執行紀錄</a></small></p></main></html>', encoding="utf-8")
     (ROOT / ".nojekyll").touch()
     if failures:
         print("Retained any previously generated feed for: " + ", ".join(failures), file=sys.stderr)

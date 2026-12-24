@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-24T08:48:44+00:00",
+  "updated": "2026-12-24T16:27:57+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-24T08:48:43+00:00",
+      "last_attempt": "2026-12-24T16:27:56+00:00",
       "state": "ok",
-      "last_success": "2026-12-24T08:48:44+00:00",
-      "count": 22,
-      "added": 6,
-      "newest": "原本就是找地方吃飯，想不到丼飯260份量大到要打包，連壽司口味也不差",
+      "last_success": "2026-12-24T16:27:57+00:00",
+      "count": 25,
+      "added": 3,
+      "newest": "本來只是買個麵包，結果蛋黃酥香到買超多，連剛出爐麵包也是主打",
       "failures": 0,
       "error": ""
     }

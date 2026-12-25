@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-25T10:25:01+00:00",
+  "updated": "2026-12-25T17:42:22+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-25T10:25:00+00:00",
+      "last_attempt": "2026-12-25T17:42:21+00:00",
       "state": "ok",
-      "last_success": "2026-12-25T10:25:01+00:00",
-      "count": 31,
-      "added": 3,
-      "newest": "本來就是找地方聚餐，想不到吃到飽958澎拜到吃好撐，連海產也不會難吃",
+      "last_success": "2026-12-25T17:42:22+00:00",
+      "count": 35,
+      "added": 4,
+      "newest": "本來只是找地方吃飯，沒想到小籠包餡多皮薄，連酸辣湯都是招牌",
       "failures": 0,
       "error": ""
     }

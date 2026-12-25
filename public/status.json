@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-25T02:32:28+00:00",
+  "updated": "2026-12-25T10:25:01+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-25T02:32:27+00:00",
+      "last_attempt": "2026-12-25T10:25:00+00:00",
       "state": "ok",
-      "last_success": "2026-12-25T02:32:28+00:00",
-      "count": 28,
+      "last_success": "2026-12-25T10:25:01+00:00",
+      "count": 31,
       "added": 3,
-      "newest": "原本就是找地方吃飯，結果泰國蝦500便宜到有十二隻，連熱炒也不會盤人",
+      "newest": "本來就是找地方聚餐，想不到吃到飽958澎拜到吃好撐，連海產也不會難吃",
       "failures": 0,
       "error": ""
     }

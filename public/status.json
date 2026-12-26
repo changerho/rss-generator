@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-26T02:57:44+00:00",
+  "updated": "2026-12-26T09:52:31+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-26T02:57:43+00:00",
+      "last_attempt": "2026-12-26T09:52:31+00:00",
       "state": "ok",
-      "last_success": "2026-12-26T02:57:44+00:00",
-      "count": 38,
-      "added": 3,
-      "newest": "原本就是找地方走走，結果森林台車50又能搭很久，連山谷風景都是主打招牌",
+      "last_success": "2026-12-26T09:52:31+00:00",
+      "count": 40,
+      "added": 2,
+      "newest": "本來就是找地方吃飯，想不到白斬雞便宜到叫整支，連山產也不會盤人",
       "failures": 0,
       "error": ""
     }

@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-27T07:09:23+00:00",
+  "updated": "2026-12-27T14:30:21+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-27T07:09:23+00:00",
+      "last_attempt": "2026-12-27T14:30:21+00:00",
       "state": "ok",
-      "last_success": "2026-12-27T07:09:23+00:00",
+      "last_success": "2026-12-27T14:30:21+00:00",
       "count": 50,
       "added": 4,
-      "newest": "地點藏在路邊，卻是免費逛防空洞隧道，洞後山丘公園更是主打",
+      "newest": "藏在騎樓下的爆量蔥麵包與菠蘿麵包，滿百還送25元麵包太划算！",
       "failures": 0,
       "error": ""
     }

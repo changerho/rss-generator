@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-27T14:30:21+00:00",
+  "updated": "2026-12-27T19:42:40+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-27T14:30:21+00:00",
+      "last_attempt": "2026-12-27T19:42:39+00:00",
       "state": "ok",
-      "last_success": "2026-12-27T14:30:21+00:00",
+      "last_success": "2026-12-27T19:42:40+00:00",
       "count": 50,
-      "added": 4,
-      "newest": "藏在騎樓下的爆量蔥麵包與菠蘿麵包，滿百還送25元麵包太划算！",
+      "added": 2,
+      "newest": "本來只是吃個午餐，結果是什錦麵大碗到三天吃不完，紅糟鰻也是主打",
       "failures": 0,
       "error": ""
     }

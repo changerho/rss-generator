@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-28T17:43:56+00:00",
+  "updated": "2026-12-29T01:50:44+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-28T17:43:55+00:00",
+      "last_attempt": "2026-12-29T01:50:44+00:00",
       "state": "ok",
-      "last_success": "2026-12-28T17:43:56+00:00",
+      "last_success": "2026-12-29T01:50:44+00:00",
       "count": 50,
-      "added": 7,
-      "newest": "地點藏在很遠海邊，卻是古色古香咖啡店，面對海景真美麗，連停車場都有",
+      "added": 2,
+      "newest": "誰說景色很普通，免入園費牛奶湖美到離不開，平坦好走又有吊橋好舒服",
       "failures": 0,
       "error": ""
     }

@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-30T03:12:35+00:00",
+  "updated": "2026-12-30T03:37:35+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-30T03:12:34+00:00",
+      "last_attempt": "2026-12-30T03:37:33+00:00",
       "state": "ok",
-      "last_success": "2026-12-30T03:12:34+00:00",
+      "last_success": "2026-12-30T03:37:33+00:00",
       "count": 50,
       "added": 0,
       "newest": "鄰居說這家麵很香，原來是接手爸媽事業的二代在煮麵，連土雞肉都是主打",
@@ -21,28 +21,28 @@
       "name": "魔鬼甄與天使嘉",
       "url": "https://bajenny.com/blog",
       "available": true,
-      "last_attempt": "2026-12-30T03:12:34+00:00",
+      "last_attempt": "2026-12-30T03:37:33+00:00",
       "state": "ok",
-      "last_success": "2026-12-30T03:12:35+00:00",
+      "last_success": "2026-12-30T03:37:35+00:00",
       "count": 50,
-      "added": 12,
+      "added": 0,
       "newest": "《東京美食》淺草雷門人氣排隊美食~与ろゐ屋限量幸運的雙蛋黃溏心蛋拉麵，柚子醬油拉麵清爽不膩、大顆雞肉冬粉煎餃超特別，順找傳法院通五位神偷雕像！",
       "failures": 0,
       "error": "",
       "config_key": "44106f2f9f7526a5c7dbf0bfc610eaf98cd7e68defaf6481ece424094dd07e81"
     },
     {
-      "id": "wantgoo119",
-      "name": "玩股網－楚狂人",
-      "url": "https://www.wantgoo.com/blog/119",
+      "id": "rich01",
+      "name": "Mr.Market 市場先生",
+      "url": "https://rich01.com/",
       "available": false,
-      "last_attempt": "2026-12-30T03:12:35+00:00",
+      "config_key": "e31ff327109fe1a61b0cecfe666207eec404d6d118cae84ebcf947ce98256255",
+      "last_attempt": "2026-12-30T03:37:35+00:00",
       "state": "error",
       "added": 0,
-      "failures": 2,
+      "failures": 1,
       "error": "HTTP 403",
-      "config_key": "88200b7b98d09b50151085762159f804e670f6c860f51fa85a6a01925cd0dc0f",
-      "next_retry": "2026-12-31T03:12:35+00:00"
+      "next_retry": "2026-12-31T03:37:35+00:00"
     }
   ]
 }

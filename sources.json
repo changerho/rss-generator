@@ -26,17 +26,18 @@
     "render_js": false
   },
   {
-    "id": "tsu",
-    "name": "楚狂人的BLOG",
+    "id": "wantgoo119",
+    "name": "玩股網－楚狂人",
     "url": "https://www.wantgoo.com/blog/119",
     "limit": 50,
     "minimum_items": 2,
     "min_title_length": 4,
+    "include_url": "/blog/119/post/[0-9]+",
     "exclude_url": "/(?:category|tag|author|page|wp-admin|wp-content)(?:/|$)|[?]s=|/feed/?$",
     "selector": {
-      "css": "div.container a"
+      "css": "h3 a"
     },
     "enabled": true,
-    "render_js": false
+    "render_js": true
   }
 ]

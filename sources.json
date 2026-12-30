@@ -14,16 +14,17 @@
   {
     "id": "bajenny",
     "name": "魔鬼甄與天使嘉",
-    "url": "http://bajenny.pixnet.net/blog",
+    "url": "https://bajenny.com/blog",
     "limit": 50,
     "minimum_items": 2,
     "min_title_length": 4,
     "exclude_url": "/(?:category|tag|author|page|wp-admin|wp-content)(?:/|$)|[?]s=|/feed/?$",
     "selector": {
-      "css": "div.box-text a"
+      "css": "h2 a"
     },
     "enabled": true,
-    "render_js": false
+    "render_js": false,
+    "include_url": "/blog/posts/[0-9]+"
   },
   {
     "id": "wantgoo119",

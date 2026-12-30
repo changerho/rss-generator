@@ -1,17 +1,31 @@
 {
-  "updated": "2026-12-29T23:32:57+00:00",
+  "updated": "2026-12-30T02:36:31+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-29T23:32:57+00:00",
+      "last_attempt": "2026-12-30T02:36:28+00:00",
       "state": "ok",
-      "last_success": "2026-12-29T23:32:57+00:00",
+      "last_success": "2026-12-30T02:36:28+00:00",
       "count": 50,
       "added": 1,
-      "newest": "本來就是找地方休息，想不到餐廳景色美到離不開，連飲料也不會太差",
+      "newest": "地點不在漁港旁，卻是現撈海產餐廳，點滿整桌免四千元又大份，連清蒸魚都新鮮",
+      "failures": 0,
+      "error": ""
+    },
+    {
+      "id": "bajenny",
+      "name": "魔鬼甄與天使嘉",
+      "url": "http://bajenny.pixnet.net/blog",
+      "available": true,
+      "last_attempt": "2026-12-30T02:36:28+00:00",
+      "state": "ok",
+      "last_success": "2026-12-30T02:36:31+00:00",
+      "count": 50,
+      "added": 50,
+      "newest": "▶COSTCO新莊好市多特價折扣必買好物懶人包！",
       "failures": 0,
       "error": ""
     }

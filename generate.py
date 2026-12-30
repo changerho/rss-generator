@@ -40,24 +40,46 @@ def absolute(base, link):
     return urlunsplit((u.scheme, u.netloc, u.path, u.query, ""))
 
 
+def get_with_retry(url, timeout, stream=False):
+    """Bounded retries for transport errors/temporary 5xx only; never retry a denial."""
+    for attempt in range(3):
+        response = None
+        try:
+            response = session.get(url, timeout=timeout, stream=stream)
+            if response.status_code in (500, 502, 503, 504) and not response.headers.get("Retry-After") and attempt < 2:
+                response.close()
+                time.sleep(2 ** (attempt + 1))
+                continue
+            return response
+        except requests.exceptions.SSLError:
+            raise
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+            if attempt == 2:
+                raise
+            print(f"Temporary connection failure; retry {attempt + 1}/2", file=sys.stderr)
+            time.sleep(2 ** (attempt + 1))
+
+
 def read_url(url, check_robots=True):
     if not absolute(url, url):
         raise ValueError("Invalid HTTP URL")
     if check_robots:
         p = urlsplit(url)
         robots_url = urlunsplit((p.scheme, p.netloc, "/robots.txt", "", ""))
-        res = session.get(robots_url, timeout=(10, 25))
-        if res.status_code == 200:
-            parser = RobotFileParser()
-            parser.parse(res.text.splitlines())
-            if not parser.can_fetch(UA, url):
-                raise PermissionError("robots.txt disallows this page")
-            delay = parser.crawl_delay(UA)
-            if delay:
-                time.sleep(min(delay, 60))
-        elif res.status_code not in (404, 410):
-            res.raise_for_status()
-    with session.get(url, timeout=(10, 40), stream=True) as res:
+        with get_with_retry(robots_url, timeout=(15, 30)) as res:
+            if res.status_code == 200:
+                parser = RobotFileParser()
+                parser.parse(res.text.splitlines())
+                if not parser.can_fetch(UA, url):
+                    raise PermissionError("robots.txt disallows this page")
+                delay = parser.crawl_delay(UA)
+                if delay:
+                    if delay > 60:
+                        raise PermissionError("robots.txt crawl delay exceeds run budget")
+                    time.sleep(delay)
+            elif res.status_code not in (404, 410):
+                res.raise_for_status()
+    with get_with_retry(url, timeout=(15, 45), stream=True) as res:
         res.raise_for_status()
         body = bytearray()
         for part in res.iter_content(65536):
@@ -74,16 +96,25 @@ def parse_date(value):
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
-        try:
-            dt = parsedate_to_datetime(value)
-        except (ValueError, TypeError):
-            match = re.search(r"(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})", value)
-            if not match:
-                return ""
+        # PIXNET's visible list date; match before numeric dates in article text.
+        eng = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(20\d{2})\s+(\d{1,2}):(\d{2})\b", value, re.I)
+        if eng:
             try:
-                dt = datetime(*map(int, match.groups()))
+                month = "jan feb mar apr may jun jul aug sep oct nov dec".split().index(eng[1].lower()) + 1
+                dt = datetime(int(eng[3]), month, int(eng[2]), int(eng[4]), int(eng[5]))
             except ValueError:
                 return ""
+        else:
+            try:
+                dt = parsedate_to_datetime(value)
+            except (ValueError, TypeError):
+                match = re.search(r"(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})", value)
+                if not match:
+                    return ""
+                try:
+                    dt = datetime(*map(int, match.groups()))
+                except ValueError:
+                    return ""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=TZ)
     if dt > datetime.now(timezone.utc) + timedelta(days=1):
@@ -132,7 +163,9 @@ def extract_html(body, final_url, config):
                 if date:
                     break
             if not date:
-                date = parse_date(container.text_content()) if re.search(r"20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}", container.text_content()) else ""
+                text_content = " ".join(container.itertext())
+                if re.search(r"20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+20\d{2}", text_content, re.I):
+                    date = parse_date(text_content)
             if date:
                 break
         seen.add(link)
@@ -201,7 +234,12 @@ def fetch_page(config):
             browser = p.chromium.launch()
             try:
                 page = browser.new_page(user_agent=UA)
-                page.goto(final_url, wait_until="domcontentloaded", timeout=40000)
+                response = page.goto(final_url, wait_until="domcontentloaded", timeout=40000)
+                if response and response.status >= 400:
+                    denied = requests.Response()
+                    denied.status_code = response.status
+                    denied.url = response.url
+                    denied.raise_for_status()
                 page.wait_for_timeout(1500)
                 body = page.content().encode("utf-8")
                 final_url = page.url
@@ -232,7 +270,21 @@ def run(configs, preview=False):
             if path.exists():
                 published.append(config)
             continue
-        record["last_attempt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        config_key = hashlib.sha256(json.dumps(config, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        now_utc = datetime.now(timezone.utc)
+        if not preview and record.get("config_key") == config_key and record.get("next_retry"):
+            try:
+                cooling_down = datetime.fromisoformat(record["next_retry"]) > now_utc
+            except (ValueError, TypeError):
+                cooling_down = False
+            if cooling_down:
+                print(f"{slug}: access denied/rate limited; waiting until {record['next_retry']}", file=sys.stderr)
+                records.append(record)
+                if path.exists():
+                    published.append(config)
+                continue
+        record["config_key"] = config_key
+        record["last_attempt"] = now_utc.isoformat(timespec="seconds")
         try:
             body, final_url = fetch_page(config)
             fresh = extract_html(body, final_url, config)
@@ -250,11 +302,31 @@ def run(configs, preview=False):
             record.update(state="ok", last_success=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                           count=len(items), added=len({x["link"] for x in fresh} - {x["link"] for x in older}),
                           newest=items[0]["title"] if items else "", failures=0, error="", available=True)
+            record.pop("next_retry", None)
         except Exception as e:
             print(f"{slug}: ERROR {e}", file=sys.stderr)
             failures.append(slug)
+            http_status = e.response.status_code if isinstance(e, requests.exceptions.HTTPError) and e.response is not None else None
+            label = f"HTTP {http_status}" if http_status is not None else type(e).__name__
             record.update(state="error", added=0, failures=int(record.get("failures", 0))+1,
-                          error=type(e).__name__, available=path.exists())
+                          error=label, available=path.exists())
+            record.pop("next_retry", None)
+            until = None
+            now = datetime.now(timezone.utc)
+            if http_status in (401, 403, 429) or isinstance(e, PermissionError):
+                until = now + timedelta(hours=24)
+            if http_status is not None and e.response.headers.get("Retry-After"):
+                raw = e.response.headers["Retry-After"].strip()
+                try:
+                    advised = now + timedelta(seconds=int(raw)) if raw.isdigit() else parsedate_to_datetime(raw)
+                    if advised.tzinfo is None:
+                        advised = advised.replace(tzinfo=timezone.utc)
+                    if advised > now:
+                        until = max(until or now, advised)
+                except (ValueError, TypeError, OverflowError):
+                    pass
+            if until:
+                record["next_retry"] = until.isoformat(timespec="seconds")
         records.append(record)
         if path.exists():
             published.append(config)
@@ -270,8 +342,11 @@ def run(configs, preview=False):
         link = f'<a href="feeds/{slug}.xml">{name}</a>' if r.get("available") else name
         state = {"ok":"正常", "disabled":"停用", "error":"擷取異常"}.get(r["state"], r["state"])
         stamp = html.escape(r.get("last_success", "尚無"))
-        links.append(f'<tr><td>{link}</td><td>{state}</td><td>{r.get("count", 0)}</td><td>{r.get("added", 0)}</td><td>{stamp}</td></tr>')
-    (ROOT / "index.html").write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RSS 訂閱</title><style>body{font:16px system-ui,sans-serif;color:#17324d;background:#f4f7fa;margin:0}main{max-width:960px;margin:40px auto;padding:24px}table{background:white;width:100%;border-collapse:collapse}th,td{padding:12px;text-align:left;border-bottom:1px solid #dce4ec}a{color:#1268bb}h1{margin:0 0 15px}small{color:#567}</style><main><h1>RSS 訂閱</h1><p>將下列來源連結加入 Inoreader。時間為 UTC。</p><table><thead><tr><th>來源</th><th>狀態</th><th>篇數</th><th>新增</th><th>最後成功</th></tr></thead><tbody>'+''.join(links)+'</tbody></table><p><small><a href="status.json">JSON 狀態</a> · <a href="https://github.com/changerho/rss-generator/actions">執行紀錄</a></small></p></main></html>', encoding="utf-8")
+        detail = html.escape(r.get("error", "") or "—")
+        if r.get("next_retry"):
+            detail += " / " + html.escape(r["next_retry"])
+        links.append(f'<tr><td>{link}</td><td>{state}</td><td>{r.get("count", 0)}</td><td>{r.get("added", 0)}</td><td>{stamp}</td><td>{detail}</td></tr>')
+    (ROOT / "index.html").write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RSS 訂閱</title><style>body{font:16px system-ui,sans-serif;color:#17324d;background:#f4f7fa;margin:0}main{max-width:960px;margin:40px auto;padding:24px}table{background:white;width:100%;border-collapse:collapse}th,td{padding:12px;text-align:left;border-bottom:1px solid #dce4ec}a{color:#1268bb}h1{margin:0 0 15px}small{color:#567}</style><main><h1>RSS 訂閱</h1><p>將下列來源連結加入 Inoreader。時間為 UTC。</p><table><thead><tr><th>來源</th><th>狀態</th><th>篇數</th><th>新增</th><th>最後成功</th><th>異常 / 下次可重試（UTC）</th></tr></thead><tbody>'+''.join(links)+'</tbody></table><p><small><a href="status.json">JSON 狀態</a> · <a href="https://github.com/changerho/rss-generator/actions">執行紀錄</a></small></p></main></html>', encoding="utf-8")
     (ROOT / ".nojekyll").touch()
     if failures:
         print("Retained any previously generated feed for: " + ", ".join(failures), file=sys.stderr)

@@ -27,18 +27,17 @@
     "include_url": "/blog/posts/[0-9]+"
   },
   {
-    "id": "wantgoo119",
-    "name": "玩股網－楚狂人",
-    "url": "https://www.wantgoo.com/blog/119",
+    "id": "rich01",
+    "name": "Mr.Market 市場先生",
+    "url": "https://rich01.com/",
     "limit": 50,
     "minimum_items": 2,
     "min_title_length": 4,
-    "include_url": "/blog/119/post/[0-9]+",
     "exclude_url": "/(?:category|tag|author|page|wp-admin|wp-content)(?:/|$)|[?]s=|/feed/?$",
     "selector": {
-      "css": "h3 a"
+      "css": "article h2 a"
     },
     "enabled": true,
-    "render_js": true
+    "render_js": false
   }
 ]

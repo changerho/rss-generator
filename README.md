@@ -35,6 +35,12 @@
 ## HTTPS 憑證驗證（Windows）
 V1.1.1 透過 truststore 使用 Windows 系統憑證信任庫，仍驗證 HTTPS 憑證與主機名稱。舊版使用者執行 git pull --ff-only 後重新執行 start_manager.bat，會安裝缺少的 truststore 套件。若公司代理伺服器憑證尚未受 Windows 信任，請洽資訊部；不要關閉憑證驗證或任意安裝憑證。若原始網站本身憑證錯誤，也會拒絕連線。
 
+## 雲端擷取異常處理（2026-12-30）
+- 魔鬼甄與天使嘉使用正式 HTTPS 部落格列表及 `/blog/posts/` 文章連結，不再追蹤舊網站導覽區；保留既有 bajenny.xml。
+- 暫時性連線錯誤最多重試兩次（間隔 2、4 秒），一般 403、401、429 與 SSL 驗證錯誤不即時重試，限制性回應／robots 拒絕至少等待 24 小時再例行確認，遵循較長的 Retry-After；來源設定改變時重新驗證。
+- 玩股網雲端回傳 403 時不嘗試換代理、瀏覽器繞過或登入；需網站開放合法 RSS/授權自動讀取，或使用官方站內訂閱。狀態頁面顯示實際 HTTP 錯誤及下次可重試時間。
+- 擷取失敗仍保留上次成功的 XML；綠色 GitHub Actions 指的是部署成功，不代表所有來源成功。
+
 ## 測試
 `python -m pip install -r requirements.txt`
 `python -m unittest -v`

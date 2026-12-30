@@ -24,5 +24,19 @@
     },
     "enabled": true,
     "render_js": false
+  },
+  {
+    "id": "tsu",
+    "name": "楚狂人的BLOG",
+    "url": "https://www.wantgoo.com/blog/119",
+    "limit": 50,
+    "minimum_items": 2,
+    "min_title_length": 4,
+    "exclude_url": "/(?:category|tag|author|page|wp-admin|wp-content)(?:/|$)|[?]s=|/feed/?$",
+    "selector": {
+      "css": "div.container a"
+    },
+    "enabled": true,
+    "render_js": false
   }
 ]

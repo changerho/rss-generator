@@ -1,17 +1,17 @@
 {
-  "updated": "2026-12-31T02:38:40+00:00",
+  "updated": "2026-12-31T10:46:45+00:00",
   "sources": [
     {
       "id": "bunnyann",
       "name": "小兔小安旅遊札記",
       "url": "https://bunnyann.tw/",
       "available": true,
-      "last_attempt": "2026-12-31T02:38:38+00:00",
+      "last_attempt": "2026-12-31T10:46:43+00:00",
       "state": "ok",
-      "last_success": "2026-12-31T02:38:39+00:00",
+      "last_success": "2026-12-31T10:46:44+00:00",
       "count": 50,
-      "added": 2,
-      "newest": "場館的火車好多，來的人都是逛整區的，一待就三小時，一票到底有夠香",
+      "added": 4,
+      "newest": "大姊的蹄膀好大，當地人都是買整隻的，一隻吃三天，每天現滷賣完就沒",
       "failures": 0,
       "error": "",
       "config_key": "84afec1661155550e040a640a6025dc7a02e341f23292ff6af6aebdefe1f52bb"
@@ -21,9 +21,9 @@
       "name": "魔鬼甄與天使嘉",
       "url": "https://bajenny.com/blog",
       "available": true,
-      "last_attempt": "2026-12-31T02:38:39+00:00",
+      "last_attempt": "2026-12-31T10:46:44+00:00",
       "state": "ok",
-      "last_success": "2026-12-31T02:38:40+00:00",
+      "last_success": "2026-12-31T10:46:45+00:00",
       "count": 50,
       "added": 0,
       "newest": "《神戶美食/新店》神戶牛與壽司天婦羅雙饗宴，墨魚黑醋飯＋天婦羅＋握壽司一次滿足！",
@@ -37,12 +37,12 @@
       "url": "https://rich01.com/",
       "available": false,
       "config_key": "e31ff327109fe1a61b0cecfe666207eec404d6d118cae84ebcf947ce98256255",
-      "last_attempt": "2026-12-30T03:37:35+00:00",
+      "last_attempt": "2026-12-31T10:46:45+00:00",
       "state": "error",
       "added": 0,
-      "failures": 1,
+      "failures": 2,
       "error": "HTTP 403",
-      "next_retry": "2026-12-31T03:37:35+00:00"
+      "next_retry": "2027-01-01T10:46:45+00:00"
     }
   ]
 }
